@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EU Brand &amp; Content Roadmap</title>
+<style>
+  :root{
+    --gw:#82BC00; --gw-dark:#5c8500; --gw-light:#eaf5d6;
+    --gwc:#B7472A; --gwc-dark:#8a351f; --gwc-light:#fbe9e4;
+    --ink:#1f2a1a; --ink-soft:#5b6b55; --paper:#fbfbf8; --card:#ffffff;
+    --line:#e7e9e2; --accent:#1F3864; --warn:#C98A00;
+    --radius:14px; --shadow:0 1px 2px rgba(20,30,10,.06), 0 6px 18px rgba(20,30,10,.05);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+/* ============== DATA ==============
+   H1 2027 draft — grands enjeux connus à ce stade, à valider avec Margot.
+   validate:true = thème nommé par Margot mais contenu/périmètre pas encore confirmé (ne pas traiter comme acquis).
+   month = mois indicatif de mise en avant principale (une priorité peut courir sur plusieurs mois).
+*/
+const FALLBACK_PRIORITIES = [
+  {
+    id:"p1", brand:"Greenworks", half:"H1", month:"Janv–Mars 2027", monthStart:1, monthEnd:3, status:"In Progress",
+    title:"PowerAll 24V — poursuite rollout UK/DE/IT",
+    objective:"Poursuivre le déploiement de l'écosystème PowerAll 24V après le FR-first 2026",
+    markets:{FR:2, UK:3, DE:3, IT:2},
+    investment:3, kpi:"PDP conversion rate", target:"—",
+    assets:["Fiches produit enrichies","Pages SEO","Adaptation UK/DE/IT"],
+    action:"", validate:false,
+    note:"Basé sur le roadmap 2027 déjà construit (FR-first puis UK/DE/IT)."
+  },
+  {
+    id:"p2", brand:"Greenworks Commercial", half:"H1", month:"Févr–Mars 2027", monthStart:2, monthEnd:3, status:"Planned",
+    title:"UTV Optimus — lancement activation Europe",
+    objective:"Lancer l'UTV Optimus sur FR/UK/DE/IT avec un plan d'activation coordonné, présenté au top management",
+    markets:{FR:3, UK:3, DE:3, IT:3},
+    investment:3, kpi:"—", target:"Prêt pour le 1er mars 2027",
+    assets:["Posts statiques paid & organic","Claim \"Built to work.\"","Plan d'activation"],
+    action:"", validate:false,
+    note:"Échéance confirmée : plan prêt pour fin février / 1er mars 2027, présentation top management."
+  },
+  {
+    id:"p3", brand:"Greenworks Commercial", half:"H1", month:"Janv–Juin 2027", monthStart:1, monthEnd:6, status:"In Progress",
+    title:"Testimonials — campagne 2027 (objectif 15 vidéos)",
+    objective:"Construire le calendrier de tournage 2027 avec les ventes Europe, en mettant en avant l'UTV Optimus",
+    markets:{FR:3, UK:2, DE:2, IT:2},
+    investment:2, kpi:"Nb vidéos tournées", target:"15 vidéos sur l'année",
+    assets:["1 format long + 5 formats courts par témoignage","Carrousels organiques/paid"],
+    action:"", validate:false,
+    note:"Objectif et méthode déjà actés (relance ventes tous les 2 mois) ; calendrier de tournage encore à construire."
+  },
+  {
+    id:"p4", brand:"Greenworks", half:"H1", month:"Janv–Juin 2027", monthStart:1, monthEnd:6, status:"Planned",
+    title:"UGC — diffusion & amplification paid social",
+    objective:"Basculer d'une logique de production vers une logique de diffusion, avec amplification paid et suivi KPI structuré",
+    markets:{FR:3, UK:3, DE:3, IT:3},
+    investment:2, kpi:"—", target:"—",
+    assets:["Contenus issus du programme Skeepers 2026 (69 vidéos)"],
+    action:"", validate:false,
+    note:"Reprend les priorités actées pour la reco 2027 : diffusion > production, amplification paid, charge opérationnelle réduite."
+  },
+  {
+    id:"p5", brand:"", half:"H1", month:"À positionner", monthStart:null, monthEnd:null, status:"Planned",
+    title:"Influence Marketing",
+    objective:"Périmètre à définir — distinct du programme UGC Skeepers ou complémentaire ?",
+    markets:{FR:0, UK:0, DE:0, IT:0},
+    investment:0, kpi:"—", target:"—",
+    assets:[],
+    action:"", validate:true,
+    note:"Nommé comme enjeu H1 2027 mais aucun brief ou périmètre connu à ce stade — à cadrer avec toi."
+  },
+  {
+    id:"p6", brand:"", half:"H1", month:"À positionner", monthStart:null, monthEnd:null, status:"Planned",
+    title:"GWPRO (Greenworks Pro)",
+    objective:"Périmètre à définir",
+    markets:{FR:0, UK:0, DE:0, IT:0},
+    investment:0, kpi:"—", target:"—",
+    assets:[],
+    action:"", validate:true,
+    note:"Aucun brief connu — à clarifier : nouvelle gamme ? axe de différenciation déjà évoqué pour PowerAll 24V ?"
+  },
+  {
+    id:"p7", brand:"", half:"H1", month:"À positionner", monthStart:null, monthEnd:null, status:"Planned",
+    title:"OPE — à clarifier (doublon possible avec PowerAll 24V)",
+    objective:"\"PowerAll 24 OPE\" et \"PowerAll 24V OPE\" nommés séparément — même sujet que la priorité PowerAll 24V ci-dessus, ou deux chantiers distincts ?",
+    markets:{FR:0, UK:0, DE:0, IT:0},
+    investment:0, kpi:"—", target:"—",
+    assets:[],
+    action:"", validate:true,
+    note:"Point à clarifier avant d'ouvrir une fiche séparée, pour ne pas dupliquer la priorité PowerAll 24V."
+  },
+  {
+    id:"p8", brand:"Greenworks", half:"H1", month:"Janv–Juin 2027", monthStart:1, monthEnd:6, status:"Planned",
+    title:"Brand content — contenu institutionnel & marque",
+    objective:"Continuer l'éducation de marque et l'écosystème batterie dans la lignée d'Espace Émeraude",
+    markets:{FR:3, UK:1, DE:1, IT:1},
+    investment:2, kpi:"Category sessions", target:"—",
+    assets:["Landing pages", "Pages de marque catalogue (Jardiland/Gamm Vert)"],
+    action:"", validate:false,
+    note:"Suite logique d'Espace Émeraude et de la page de marque catalogue préparée en nov. 2026."
+  },
+];
+
+/* ============== SOURCE DE DONNÉES : GOOGLE SHEET ==============
+   Le fichier se synchronise avec l'onglet "Roadmap H1 2027" du Google Sheet.
+   Condition côté Sheet : partage réglé sur "Toute personne disposant du lien" en Lecteur
+   (pas besoin de "Publier sur le web"). Si le fetch échoue (pas encore partagé, hors ligne,
+   etc.), le fichier retombe silencieusement sur les données FALLBACK_PRIORITIES ci-dessus.
+*/
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1wLyz_9TVCBbUQ686v4jCAg-EJ9RszXyMM9PjShvXSJE/gviz/tq?tqx=out:csv&gid=0";
+
+const HEADER_MAP = {
+  'priorite':'title','marque':'brand','semestre':'half','debut':'start','fin':'end',
+  'statut':'status','fr':'fr','uk':'uk','de':'de','it':'it','investissement':'investment',
+  'kpi':'kpi','cible':'target','decision':'action','a valider':'validate',
+  'base factuelle':'note','objectif':'objective','assets':'assets'
+};
+const POSITIONAL = ['title','brand','half','start','end','status','fr','uk','de','it','investment','kpi','target','action','validate','note','objective','assets'];
+
+const SYNC = { source:'local', lastSync:null, error:null };
+
+function norm(s){ return (s||'').toString().trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+
+function parseCSV(text){
+  const rows=[]; let row=[]; let field=''; let inQuotes=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQuotes){
+      if(c==='"'){ if(text[i+1]==='"'){ field+='"'; i++; } else { inQuotes=false; } }
+      else field+=c;
+    } else {
+      if(c==='"') inQuotes=true;
+      else if(c===','){ row.push(field); field=''; }
+      else if(c==='\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+      else if(c==='\r'){ /* skip */ }
+      else field+=c;
+    }
+  }
+  if(field.length || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(r=> r.some(c=>c && c.trim()!==''));
+}
+
+function starsToNum(s){ s=(s||'').trim(); if(!s||s==='—') return 0; return (s.match(/★/g)||[]).length; }
+function euroToNum(s){ s=(s||'').trim(); if(!s||s==='—') return 0; return (s.match(/€/g)||[]).length; }
+function toBool(s){ s=(s||'').trim().toUpperCase(); return s==='TRUE'||s==='VRAI'||s==='1'; }
+function parseFrDate(s){
+  s=(s||'').trim(); if(!s) return null;
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m) return {d:+m[1], m:+m[2], y:+m[3]};
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m) return {y:+m[1], m:+m[2], d:+m[3]};
+  return null;
+}
+function monthLabel(ms,me){
+  if(ms==null||me==null) return "À positionner";
+  return ms===me ? `${MONTHS[ms-1]} 2027` : `${MONTHS[ms-1]}–${MONTHS[me-1]} 2027`;
+}
+
+function rowToPriority(o, i){
+  const sD = parseFrDate(o.start), eD = parseFrDate(o.end);
+  const monthStart = sD ? sD.m : null;
+  const monthEnd = eD ? eD.m : (sD ? sD.m : null);
+  const half = /H2/i.test(o.half||'') ? 'H2' : 'H1';
+  const brand = (o.brand||'').trim();
+  return {
+    id:'row'+i,
+    brand: (brand==='À cadrer'||brand==='A cadrer') ? '' : brand,
+    half, month: monthLabel(monthStart, monthEnd), monthStart, monthEnd,
+    status: (o.status||'Planned').trim() || 'Planned',
+    title: (o.title||'(sans titre)').trim(),
+    objective: o.objective||'',
+    markets:{ FR:starsToNum(o.fr), UK:starsToNum(o.uk), DE:starsToNum(o.de), IT:starsToNum(o.it) },
+    investment: euroToNum(o.investment),
+    kpi: o.kpi||'—', target: o.target||'—',
+    assets: (o.assets||'').split(/\s*[,/]\s*/).filter(Boolean),
+    action: (o.action||'').trim(),
+    validate: toBool(o.validate),
+    note: o.note||''
+  };
+}
+
+async function loadData(){
+  try{
+    const res = await fetch(SHEET_CSV_URL, {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    if(rows.length<2) throw new Error('Feuille vide ou inaccessible');
+    const headers = rows[0].map(norm);
+    const idxToKey = headers.map(h=>HEADER_MAP[h]||null);
+    const hasCore = idxToKey.includes('title') && idxToKey.includes('status');
+    const dataRows = rows.slice(1).filter(r=>r.some(c=>c&&c.trim()!==''));
+    const parsed = dataRows.map((r,i)=>{
+      const o={};
+      (hasCore?idxToKey:POSITIONAL).forEach((key,ci)=>{ if(key) o[key]=r[ci]; });
+      return rowToPriority(o, i+1);
+    });
+    if(!parsed.length) throw new Error('Aucune ligne de données trouvée');
+    PRIORITIES = parsed;
+    SYNC.source='sheet'; SYNC.lastSync=new Date(); SYNC.error=null;
+  }catch(e){
+    PRIORITIES = FALLBACK_PRIORITIES;
+    SYNC.source='local'; SYNC.error = (e && e.message) || 'Erreur de connexion';
+  }
+}
+
+let PRIORITIES = FALLBACK_PRIORITIES.slice();
+
+const STATUSES = ["Planned","In Progress","Live","On Hold","Completed"];
+const STATUS_COLOR = {
+  "Planned":"#D9E1F2","In Progress":"#FFF2CC","Live":"#C6E0C0","On Hold":"#F2F2F2","Completed":"#BFBFBF"
+};
+const ACTION_COLOR = { "SCALE":"#C6E0C0","OPTIMISE":"#FFF2CC","TEST":"#D9E1F2","STOP":"#F2CFC2" };
+
+const MONTHS = ["Janv","Févr","Mars","Avril","Mai","Juin","Juil","Août","Sept","Oct","Nov","Déc"];
+
+const state = {
+  view: location.hash.replace('#','') || 'dashboard',
+  brandFilter: 'all',
+  halfFilter: 'all',
+  monthFilter: 'all',
+};
+
+/* persist drag-and-drop status changes for THIS viewer only (demo convenience) */
+function loadOverrides(){
+  try{ return JSON.parse(localStorage.getItem('roadmap_status_overrides')||'{}'); }catch(e){ return {}; }
+}
+function saveOverride(id, status){
+  try{
+    const o = loadOverrides(); o[id]=status;
+    localStorage.setItem('roadmap_status_overrides', JSON.stringify(o));
+  }catch(e){}
+}
+function effectiveStatus(p){
+  const o = loadOverrides();
+  return o[p.id] || p.status;
+}
+
+function brandColor(brand){ return brand==="Greenworks" ? "var(--gw)" : brand==="Greenworks Commercial" ? "var(--gwc)" : "var(--warn)"; }
+function brandLight(brand){ return brand==="Greenworks" ? "var(--gw-light)" : brand==="Greenworks Commercial" ? "var(--gwc-light)" : "#fff6e0"; }
+function brandDark(brand){ return brand==="Greenworks" ? "var(--gw-dark)" : brand==="Greenworks Commercial" ? "var(--gwc-dark)" : "var(--warn)"; }
+function stars(n){ return "★".repeat(n) + "☆".repeat(3-n); }
+function euros(n){ return n>0 ? "€".repeat(n) : "—"; }
+
+function filtered(){
+  return PRIORITIES.filter(p=>{
+    if(state.brandFilter!=='all' && p.brand!==state.brandFilter) return false;
+    if(state.halfFilter!=='all' && p.half!==state.halfFilter) return false;
+    if(state.monthFilter!=='all'){
+      const m = parseInt(state.monthFilter,10);
+      if(p.monthStart==null || p.monthEnd==null) return false;
+      if(m < p.monthStart || m > p.monthEnd) return false;
+    }
+    return true;
+  });
+}
+
+/* ============== RENDER SHELL ============== */
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <style>
+      .shell{max-width:1280px;margin:0 auto;padding:28px 24px 60px;}
+      header.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px;}
+      .brand-title{display:flex;align-items:center;gap:12px;}
+      .brand-title .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--gw),var(--gwc));}
+      .brand-title h1{font-size:19px;margin:0;color:var(--ink);}
+      .brand-title p{margin:2px 0 0;font-size:12.5px;color:var(--ink-soft);}
+      nav.tabs{display:flex;gap:4px;background:#eef0e9;padding:4px;border-radius:12px;}
+      nav.tabs button{border:none;background:transparent;padding:8px 16px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:.15s;}
+      nav.tabs button.active{background:var(--card);color:var(--ink);box-shadow:var(--shadow);}
+      .filters{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center;}
+      select{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--ink);cursor:pointer;}
+      .validate-badge{font-size:10px;font-weight:700;background:#fff0cc;color:var(--warn);border:1px solid #f0d090;padding:2px 8px;border-radius:7px;}
+      .notice{background:#fff8e8;border:1px solid #f0d090;border-radius:10px;padding:10px 14px;font-size:12px;color:#7a5600;margin-bottom:18px;}
+      .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;}
+      .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);}
+      .kpi .num{font-size:26px;font-weight:700;color:var(--ink);}
+      .kpi .label{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+      .kpi .sub{font-size:11px;color:var(--ink-soft);margin-top:6px;}
+      #view-root{min-height:300px;}
+      footer.hint{margin-top:30px;font-size:11.5px;color:var(--ink-soft);text-align:center;}
+    </style>
+    <div class="shell">
+      <header class="top">
+        <div class="brand-title">
+          <div class="dot"></div>
+          <div>
+            <h1>EU Brand & Content Roadmap</h1>
+            <p>Kanban · Calendrier semestriel · Galerie · Dashboard — H1 2027 en cours de cadrage</p>
+          </div>
+        </div>
+        <nav class="tabs">
+          ${['dashboard','kanban','calendar','gallery'].map(v=>`
+            <button data-view="${v}" class="${state.view===v?'active':''}">${label(v)}</button>
+          `).join('')}
+        </nav>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-soft);">
+          <span id="syncLabel">⏳ Chargement…</span>
+          <button id="refreshBtn" title="Resynchroniser avec Google Sheets" style="border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;">🔄</button>
+        </div>
+      </header>
+
+      <div class="filters">
+        <select id="brandFilter">
+          <option value="all">Toutes les marques</option>
+          <option value="Greenworks">Greenworks</option>
+          <option value="Greenworks Commercial">Greenworks Commercial</option>
+        </select>
+        <select id="halfFilter">
+          <option value="all">Les deux semestres</option>
+          <option value="H1">H1 2027 (Janv–Juin)</option>
+          <option value="H2">H2 2027 (Juil–Déc)</option>
+        </select>
+        <select id="monthFilter">
+          <option value="all">Tous les mois</option>
+          ${MONTHS.map((m,i)=>`<option value="${i+1}">${m} 2027</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="notice">⚠️ Les cartes marquées <span class="validate-badge">À valider</span> reprennent un intitulé cité par Margot (Influence Marketing, GWPRO, OPE) mais sans brief ni périmètre connu — rien n'est inventé, elles attendent un cadrage.</div>
+
+      <div id="view-root"></div>
+      <footer class="hint">Source : Google Sheet « Roadmap H1 2027 » · H2 2027 n'a pas encore de contenu — à remplir lors du prochain cycle ALIGN · glisser une carte en Kanban ne fait qu'un aperçu local, ça n'écrit pas dans le Sheet — modifie le statut dans Google Sheets pour que ce soit visible par toute l'équipe</footer>
+    </div>
+  `;
+
+  document.getElementById('brandFilter').value = state.brandFilter;
+  document.getElementById('halfFilter').value = state.halfFilter;
+  document.getElementById('monthFilter').value = state.monthFilter;
+  document.getElementById('brandFilter').onchange = e=>{ state.brandFilter=e.target.value; renderView(); };
+  document.getElementById('halfFilter').onchange = e=>{ state.halfFilter=e.target.value; renderView(); };
+  document.getElementById('monthFilter').onchange = e=>{
+    state.monthFilter=e.target.value;
+    if(state.monthFilter!=='all'){ state.halfFilter = parseInt(state.monthFilter,10)<=6 ? 'H1' : 'H2'; document.getElementById('halfFilter').value = state.halfFilter; }
+    renderView();
+  };
+
+  app.querySelectorAll('nav.tabs button').forEach(b=>{
+    b.onclick = ()=>{ state.view=b.dataset.view; location.hash = state.view; render(); };
+  });
+
+  const sl = document.getElementById('syncLabel');
+  if(SYNC.source==='sheet' && SYNC.lastSync){
+    sl.textContent = '🟢 Google Sheets · '+SYNC.lastSync.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    sl.title = 'Connecté au Google Sheet "Roadmap H1 2027"';
+  } else {
+    sl.textContent = SYNC.error ? '⚪ Données locales (sync impossible)' : '⚪ Données locales';
+    sl.title = SYNC.error || 'Pas encore synchronisé avec le Sheet';
+  }
+  document.getElementById('refreshBtn').onclick = ()=> loadData().then(render);
+
+  renderView();
+}
+
+function label(v){
+  return {dashboard:"📊 Dashboard", kanban:"🗂️ Kanban", calendar:"🗓️ Calendrier", gallery:"🖼️ Galerie"}[v];
+}
+
+/* ============== VIEWS ============== */
+function renderView(){
+  const root = document.getElementById('view-root');
+  if(state.view==='dashboard') return renderDashboard(root);
+  if(state.view==='kanban') return renderKanban(root);
+  if(state.view==='calendar') return renderCalendar(root);
+  if(state.view==='gallery') return renderGallery(root);
+}
+
+function renderDashboard(root){
+  const data = filtered();
+  const live = data.filter(p=>effectiveStatus(p)==='Live').length;
+  const inProgress = data.filter(p=>effectiveStatus(p)==='In Progress').length;
+  const planned = data.filter(p=>effectiveStatus(p)==='Planned').length;
+  const toValidate = data.filter(p=>p.validate).length;
+
+  root.innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><div class="num" style="color:var(--gw-dark)">${live}</div><div class="label">Priorités Live</div></div>
+      <div class="kpi"><div class="num" style="color:#b8860b">${inProgress}</div><div class="label">En cours</div></div>
+      <div class="kpi"><div class="num" style="color:var(--accent)">${planned}</div><div class="label">Planifiées</div></div>
+      <div class="kpi"><div class="num" style="color:var(--warn)">${toValidate}</div><div class="label">À valider</div><div class="sub">périmètre pas encore cadré</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start;">
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);">
+        <h3 style="margin:0 0 12px;font-size:14px;color:var(--ink);">Statut par priorité</h3>
+        ${data.map(p=>statusBar(p)).join('')}
+      </div>
+      <div style="background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);">
+        <h3 style="margin:0 0 12px;font-size:14px;color:var(--ink);">À clarifier</h3>
+        ${data.filter(p=>p.validate).map(p=>`
+          <div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;">
+            <div style="font-weight:700;color:var(--warn);margin-bottom:2px;">${p.title}</div>
+            <div style="color:var(--ink-soft);">${p.note}</div>
+          </div>
+        `).join('') || '<p style="font-size:12.5px;color:var(--ink-soft);">Rien à clarifier pour ce filtre.</p>'}
+      </div>
+    </div>
+  `;
+}
+
+function statusBar(p){
+  const st = effectiveStatus(p);
+  const order = STATUSES.indexOf(st);
+  const pct = Math.round(((order+1)/STATUSES.length)*100);
+  return `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;">
+        <span style="color:var(--ink);font-weight:600;">${p.title}${p.validate?' <span class=\"validate-badge\">À valider</span>':''}</span>
+        <span style="color:${brandColor(p.brand)};font-weight:700;">${st}</span>
+      </div>
+      <div style="background:#eef0e9;border-radius:6px;height:8px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${brandColor(p.brand)};border-radius:6px;"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderKanban(root){
+  const data = filtered();
+  root.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(${STATUSES.length},1fr);gap:12px;overflow-x:auto;">
+      ${STATUSES.map(st=>`
+        <div class="kanban-col" data-status="${st}" style="background:#f2f3ee;border-radius:var(--radius);padding:10px;min-height:200px;">
+          <div style="font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;padding:4px 6px 10px;display:flex;justify-content:space-between;">
+            <span>${st}</span>
+            <span style="background:${STATUS_COLOR[st]};padding:1px 8px;border-radius:8px;font-size:10.5px;">${data.filter(p=>effectiveStatus(p)===st).length}</span>
+          </div>
+          <div class="kanban-dropzone" style="min-height:140px;">
+            ${data.filter(p=>effectiveStatus(p)===st).map(p=>kanbanCard(p)).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  enableDragDrop();
+}
+
+function kanbanCard(p){
+  return `
+    <div class="kcard" draggable="true" data-id="${p.id}" style="background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:9px;box-shadow:var(--shadow);cursor:grab;border-left:4px solid ${brandColor(p.brand)};">
+      <div style="font-size:10.5px;font-weight:700;color:${brandColor(p.brand)};margin-bottom:3px;">${p.brand||'À cadrer'} · ${p.month}</div>
+      <div style="font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:6px;">${p.title}${p.validate?' <span class="validate-badge">À valider</span>':''}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <span style="font-size:10px;background:#eef0e9;padding:2px 6px;border-radius:6px;">${euros(p.investment)}</span>
+        <span style="font-size:10px;background:#eef0e9;padding:2px 6px;border-radius:6px;">${stars(Math.max(p.markets.FR,p.markets.UK,p.markets.DE,p.markets.IT))}</span>
+      </div>
+    </div>
+  `;
+}
+
+function enableDragDrop(){
+  let draggedId = null;
+  document.querySelectorAll('.kcard').forEach(card=>{
+    card.addEventListener('dragstart', e=>{ draggedId = card.dataset.id; e.dataTransfer.effectAllowed='move'; });
+  });
+  document.querySelectorAll('.kanban-col').forEach(col=>{
+    col.addEventListener('dragover', e=>{ e.preventDefault(); col.style.outline='2px dashed '+ (brandColor('Greenworks')); });
+    col.addEventListener('dragleave', ()=>{ col.style.outline='none'; });
+    col.addEventListener('drop', e=>{
+      e.preventDefault();
+      col.style.outline='none';
+      if(draggedId){
+        saveOverride(draggedId, col.dataset.status);
+        renderKanban(document.getElementById('view-root'));
+      }
+    });
+  });
+}
+
+function renderCalendar(root){
+  const data = filtered();
+  const halvesToShow = state.halfFilter==='all' ? ['H1','H2'] : [state.halfFilter];
+  const unpositioned = data.filter(p=>p.monthStart==null);
+
+  root.innerHTML = `
+    <style>
+      .tl-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:18px;overflow-x:auto;}
+      .tl-panel h3{margin:0 0 14px;font-size:14px;color:var(--accent);}
+      .tl-grid{display:grid;grid-template-columns:200px repeat(6,minmax(90px,1fr));min-width:780px;}
+      .tl-head{font-size:10.5px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.03em;padding:4px 6px 10px;border-bottom:1px solid var(--line);text-align:center;}
+      .tl-head.label-col{text-align:left;}
+      .tl-group{grid-column:1 / -1;font-size:11px;font-weight:700;color:var(--ink-soft);background:#f2f3ee;padding:5px 8px;border-radius:6px;margin:10px 0 4px;}
+      .tl-row-label{font-size:12px;font-weight:600;color:var(--ink);padding:9px 8px 9px 0;display:flex;align-items:center;}
+      .tl-track{position:relative;grid-column:span 6;display:grid;grid-template-columns:repeat(6,1fr);min-height:40px;border-bottom:1px solid #f0f1ec;}
+      .tl-cell{border-right:1px dashed #edeee7;}
+      .tl-bar{align-self:center;height:26px;border-radius:7px;display:flex;align-items:center;padding:0 10px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.12);}
+      .unpositioned{background:#fff8e8;border:1px solid #f0d090;border-radius:var(--radius);padding:14px 16px;}
+      .unpositioned h4{margin:0 0 8px;font-size:12.5px;color:var(--warn);}
+    </style>
+    ${halvesToShow.map(hk=>{
+      const label = hk==='H1' ? "H1 2027 — Janvier à Juin" : "H2 2027 — Juillet à Décembre";
+      const monthIdx = hk==='H1' ? [1,2,3,4,5,6] : [7,8,9,10,11,12];
+      const items = data.filter(p=>p.half===hk && p.monthStart!=null);
+      const brandsPresent = ["Greenworks","Greenworks Commercial"].filter(b=>items.some(p=>p.brand===b));
+      return `
+      <div class="tl-panel">
+        <h3>${label} · ${items.length} priorité${items.length>1?'s':''} positionnée${items.length>1?'s':''}</h3>
+        <div class="tl-grid">
+          <div class="tl-head label-col">Priorité</div>
+          ${monthIdx.map(m=>`<div class="tl-head">${MONTHS[m-1]}</div>`).join('')}
+          ${brandsPresent.length ? brandsPresent.map(brand=>`
+            <div class="tl-group">${brand}</div>
+            ${items.filter(p=>p.brand===brand).map(p=>timelineRow(p, monthIdx)).join('')}
+          `).join('') : `<div class="tl-group" style="grid-column:1/-1;">Aucune priorité positionnée pour ${label} avec ce filtre.</div>`}
+        </div>
+      </div>
+      `;
+    }).join('')}
+
+    ${unpositioned.length ? `
+      <div class="unpositioned">
+        <h4>⚠️ Non positionnées — en attente de cadrage (ne figurent pas sur la frise)</h4>
+        ${unpositioned.map(p=>`
+          <div style="padding:6px 0;border-bottom:1px solid #f0e0b0;font-size:12px;">
+            <strong>${p.title}</strong> — ${p.note}
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+  `;
+}
+
+function timelineRow(p, monthIdx){
+  const firstMonthOfHalf = monthIdx[0];
+  const startCol = p.monthStart - firstMonthOfHalf + 1;
+  const endCol = p.monthEnd - firstMonthOfHalf + 1;
+  return `
+    <div class="tl-row-label">${p.title}${p.validate?' <span class="validate-badge">À valider</span>':''}</div>
+    <div class="tl-track">
+      ${monthIdx.map(()=>'<div class="tl-cell"></div>').join('')}
+      <div class="tl-bar" style="grid-column:${startCol} / ${endCol+1}; background:${brandColor(p.brand)};" title="${p.title} — ${effectiveStatus(p)}">
+        ${effectiveStatus(p)}
+      </div>
+    </div>
+  `;
+}
+
+function renderGallery(root){
+  const data = filtered();
+  root.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;">
+      ${data.map(p=>`
+        <div style="background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;">
+          <div style="height:7px;background:${brandColor(p.brand)};"></div>
+          <div style="padding:15px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:10.5px;font-weight:700;color:${brandColor(p.brand)};">${p.brand||'À cadrer'} · ${p.month}</span>
+              <span style="font-size:10px;background:${STATUS_COLOR[effectiveStatus(p)]};padding:2px 8px;border-radius:7px;">${effectiveStatus(p)}</span>
+            </div>
+            <h4 style="margin:0 0 8px;font-size:13.5px;color:var(--ink);line-height:1.35;">${p.title}${p.validate?' <span class="validate-badge">À valider</span>':''}</h4>
+            <p style="margin:0 0 10px;font-size:11.5px;color:var(--ink-soft);line-height:1.4;">${p.objective}</p>
+            ${Object.values(p.markets).some(v=>v>0) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              ${Object.entries(p.markets).map(([m,n])=>`<span style="font-size:10px;background:#eef0e9;padding:2px 7px;border-radius:6px;">${m} ${stars(n)}</span>`).join('')}
+            </div>` : ''}
+            <div style="font-size:10.5px;color:var(--ink-soft);"><strong>KPI:</strong> ${p.kpi}</div>
+            ${p.assets.length ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
+              ${p.assets.map(a=>`<span style="font-size:10px;background:var(--gw-light);color:var(--gw-dark);padding:2px 7px;border-radius:6px;">${a}</span>`).join('')}
+            </div>` : ''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+window.addEventListener('hashchange', ()=>{ state.view = location.hash.replace('#','') || 'dashboard'; render(); });
+render();
+loadData().then(render);
+</script>
+</body>
+</html>
